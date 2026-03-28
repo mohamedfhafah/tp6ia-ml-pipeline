@@ -1,0 +1,5 @@
+comparison,statistic,p_value,p_value_bonferroni
+Kruskal-Wallis overall,0.8600752664172959,0.650484614439466,
+ATM vs Branch,370831.0,0.3579929931185206,1.0
+ATM vs Online,343566.5,0.5477790527656858,1.0
+Branch vs Online,349221.5,0.7816162938722205,1.0

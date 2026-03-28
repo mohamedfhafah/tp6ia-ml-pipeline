@@ -1,0 +1,32 @@
+{
+  "baseline_median": {
+    "mae_mean": 206.96137161097164,
+    "mae_std": 9.453311311015076,
+    "rmse_mean": 304.36352562015725,
+    "rmse_std": 17.137021546942027,
+    "fit_time_mean": 0.02918100357055664,
+    "fit_time_std": 0.003556535753071592
+  },
+  "decision_tree": {
+    "mae_mean": 226.12753121803485,
+    "mae_std": 6.829111885797585,
+    "rmse_mean": 308.3371813576336,
+    "rmse_std": 12.808351295105917,
+    "fit_time_mean": 0.025885772705078126,
+    "fit_time_std": 0.0023537052686713363
+  },
+  "decision_tree_log": {
+    "mae_mean": 215.5033735096543,
+    "mae_std": 11.635337209748139,
+    "rmse_mean": 323.7562853395323,
+    "rmse_std": 17.282564305232988,
+    "fit_time_mean": 0.030068159103393555,
+    "fit_time_std": 0.00506483148577762
+  },
+  "decision_tree_top_columns": [
+    "TransactionDuration",
+    "Location",
+    "CustomerAge"
+  ],
+  "knn_best_k": 21
+}

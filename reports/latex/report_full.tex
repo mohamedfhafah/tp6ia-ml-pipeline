@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{margin=1.8cm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{longtable}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Analyse complète du jeu \emph{Bank Transactions Data}\\\large Rapport détaillé}
+\author{Projet réalisé par Mohamed Fhafah}
+\date{\today}
+
+\graphicspath{{../../figs/}{../../figs/reports/}}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Introduction}
+Ce rapport étend la synthèse principale en fournissant une vue exhaustive des analyses exploratoires, des modèles supervisés et des expériences de clustering menées sur l'ensemble \emph{Bank Transactions Data} (BTD). L'ensemble des tableaux et figures est généré par les scripts Python du répertoire \texttt{src/}, garantissant la reproductibilité complète du processus.
+
+\section{Description du jeu de données}
+\subsection{Structure générale}
+Le fichier \texttt{data/bank\_transactions\_data.csv} contient 2\,512 lignes et 16 colonnes. Les identifiants techniques (transaction, compte, appareil, adresse IP, etc.) cohabitent avec des attributs métier (montant, durée, canal, localisation, occupation du client).
+
+\subsection{Qualité des données}
+Le script \texttt{src/eda.py} confirme l'absence de valeurs manquantes. Le Tableau~\ref{tab:missing_values} recense les colonnes examinées.
+
+\input{../tables/table_missing_values.tex}
+
+\subsection{Variables catégorielles}
+La diversité des modalités est résumée dans le Tableau~\ref{tab:categorical_summary}. Les cardinalités élevées de \texttt{Location} et \texttt{MerchantID} justifient l'emploi d'un encodeur \textsc{one-hot} tolérant aux modalités rares.
+
+\input{../tables/table_categorical_summary.tex}
+
+\subsection{Variables numériques}
+Le Tableau~\ref{tab:numeric_stats} présente les principales statistiques descriptives. La Figure~\ref{fig:numeric_bars} met en évidence la dispersion des moyennes et écarts-types.
+
+\input{../tables/table_numeric_stats.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{numeric_stats_bar.png}
+    \caption{Moyennes et écarts-types des variables numériques (généré par \texttt{src/visualize\_reports.py}).}
+    \label{fig:numeric_bars}
+\end{figure}
+
+\section{Analyse exploratoire approfondie}
+\subsection{Distributions et asymétries}
+La Figure~\ref{fig:amount_hist_pair} compare les histogrammes linéaire et logarithmique de \texttt{TransactionAmount}; la forte queue à droite motive les expériences de transformation logarithmique de la cible.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{transactionamount_hist_pair.png}
+    \caption{Distribution linéaire et logarithmique de \texttt{TransactionAmount}.}
+    \label{fig:amount_hist_pair}
+\end{figure}
+
+\subsection{Relations bivariées}
+Les corrélations numériques de Pearson et Spearman sont illustrées Figure~\ref{fig:correlations}. Les corrélations restent modestes en valeur absolue ($|\rho|<0.35$), ce qui laisse entrevoir un signal linéaire limité pour la régression.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{numeric_correlations_heatmap.png}
+        \caption{Corrélations de Pearson.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{numeric_correlations_spearman_heatmap.png}
+        \caption{Corrélations de Spearman.}
+    \end{subfigure}
+    \caption{Matrice de corrélation des variables numériques.}
+    \label{fig:correlations}
+\end{figure}
+
+\subsection{Dispersion par canal et type}
+Les tests non-paramétriques (Kruskal-Wallis, Mann-Whitney avec correction de Bonferroni) confirment une différence significative des montants selon le canal (\textit{Online} > \textit{ATM}). Les boxplots Figure~\ref{fig:channel_boxplots} illustrent ces divergences.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{transaction_amount_by_channel.png}
+        \caption{Distribution selon le canal.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{transaction_amount_by_type.png}
+        \caption{Distribution selon le type de transaction.}
+    \end{subfigure}
+    \caption{Montants par canal et par type.}
+    \label{fig:channel_boxplots}
+\end{figure}
+
+\subsection{Valeurs atypiques}
+L'analyse IQR (Tableau~\ref{tab:numeric_outliers}) et la Figure~\ref{fig:outliers_bar} montrent que \texttt{TransactionAmount} et \texttt{AccountBalance} concentrent l'essentiel des outliers.
+
+\input{../tables/table_numeric_outliers.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{numeric_outliers_bar.png}
+    \caption{Part des observations hors bande $1.5\times\mathrm{IQR}$ par variable numérique.}
+    \label{fig:outliers_bar}
+\end{figure}
+
+\clearpage
+\section{Modélisation supervisée : prévision du montant}
+\subsection{Préparation des données}
+Les scripts \texttt{src/regression.py} et \texttt{src/eda.py} appliquent la même procédure de préparation :
+\begin{itemize}
+    \item suppression des identifiants et horodatages pour éviter toute fuite (colonnes listées Section~2.1 du rapport synthétique) ;
+    \item encodage binaire de \texttt{TransactionType} (Débit $\rightarrow 0$, Crédit $\rightarrow 1$) ;
+    \item pipeline \texttt{ColumnTransformer} combinant imputation médiane + standardisation sur les variables réelles, et imputation par la modalité la plus fréquente + \textsc{one-hot} sur les variables catégorielles.
+\end{itemize}
+
+\subsection{Baseline de référence}
+Le \emph{DummyRegressor} (stratégie médiane) fournit un point d'ancrage robuste : MAE $=206{,}96$ \$ (Tableau~\ref{tab:dt_cv}). Sa simplicité souligne la difficulté à extraire un bénéfice substantiel de modèles non-paramétriques sur ce jeu.
+
+\subsection{Arbre de décision profondeur 5}
+Le DecisionTreeRegressor (profondeur max 5, $n\_splits=5$) produit les métriques synthétisées Tableaux~\ref{tab:dt_cv} et \ref{tab:dt_folds}. Le temps d'entraînement moyen par pli est d'environ 0.03 s.
+
+\input{../tables/table_dt_cv.tex}
+\input{../tables/table_dt_folds.tex}
+
+La Figure~\ref{fig:dt_cv_plot} détaille les erreurs par pli, tandis que Figure~\ref{fig:dt_tree} illustre la structure de l'arbre entraîné sur l'ensemble complet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{decision_tree_cv_folds.png}
+    \caption{MAE et RMSE sur les cinq plis de validation croisée.}
+    \label{fig:dt_cv_plot}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{decision_tree_depth5.png}
+    \caption{Arbre de décision ajusté sur l'ensemble d'apprentissage complet.}
+    \label{fig:dt_tree}
+\end{figure}
+
+\subsection{Importance des variables}
+Les importances d'impureté agrégées (Tableau~\ref{tab:importances}) soulignent le rôle central de \texttt{TransactionDuration}, \texttt{Location} et \texttt{CustomerAge}. Les importances permutationnelles (Tableau~\ref{tab:permutation_importances}) confirment ces tendances.
+
+\input{../tables/table_importances.tex}
+\input{../tables/table_permutation_importances.tex}
+
+\subsection{Comparaison des modèles}
+La Figure~\ref{fig:regression_comparison} juxtapose baseline, arbre standard et arbre sur cible log-transformée. Malgré l'ajout d'une transformation logarithmique, la médiane reste la plus performante en MAE, ce qui motive l'exploration d'ensembles (Random Forest, Gradient Boosting) ou de pertes robustes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{regression_model_comparison.png}
+    \caption{Comparaison synthétique des modèles de régression.}
+    \label{fig:regression_comparison}
+\end{figure}
+
+\subsection{Expérience k-plus-proches-voisins}
+L'étude ciblée sur les trois attributs dominants (\texttt{TransactionDuration}, \texttt{Location}, \texttt{CustomerAge}) évalue un k-PPV avec distance de Manhattan pondérée. Les résultats sont reportés dans le Tableau~\ref{tab:knn} et visualisés Figure~\ref{fig:knn_curve}. Le meilleur compromis (k=21) atteint MAE $\approx 222$ \$, inférieur au baseline.
+
+\input{../tables/table_knn.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{knn_cv_results.png}
+    \caption{MAE/RMSE moyens en fonction de $k$ pour le k-PPV.}
+    \label{fig:knn_curve}
+\end{figure}
+
+\subsection{Synthèse}
+En résumé :
+\begin{itemize}
+    \item le baseline médian demeure la référence la plus précise en MAE ;
+    \item l'arbre profondeur 5 offre une lecture interprétable des facteurs clés mais peine à surpasser le baseline ;
+    \item le k-PPV améliore légèrement l'arbre mais ne rattrape pas la médiane ;
+    \item les importances et les règles de l'arbre convergent sur un triptyque dominant (durée, localisation, âge).
+\end{itemize}
+
+\clearpage
+\section{Clustering non supervisé}
+\subsection{Choix de $k$}
+La discrétisation de \texttt{TransactionAmount} par quantiles (Tableau~\ref{tab:amount_bands}) conduit à retenir $k=4$ groupes (\texttt{Très faible}, \texttt{Faible}, \texttt{Moyen}, \texttt{Élevé}). Les valeurs alternatives $k=3$ et $k=5$ donnent des silhouettes plus faibles (0.14 et 0.16).
+
+\input{../tables/table_amount_bands.tex}
+
+\subsection{Protocole expérimental}
+Pour chaque répétition ($n=10$), les données sont scindées en 70\% apprentissage / 30\% test, en stratifiant sur la bande de montant. Un pipeline standardisation + \textsc{one-hot} précède un \texttt{KMeans} initialisé 10 fois. Les performances train/test sont consignées Tableau~\ref{tab:clustering_runs}.
+
+\input{../tables/table_clustering_runs.tex}
+
+\subsection{Résultats agrégés}
+Les moyennes et écarts-types test sont rappelés Tableau~\ref{tab:clustering_scores}. Les silhouettes ($\approx 0.19$) et indices de Davies-Bouldin ($\approx 1.59$) traduisent un chevauchement notable entre clusters, ce qui est attendu sur des données majoritairement transactionnelles.
+
+\input{../tables/table_clustering.tex}
+
+La Figure~\ref{fig:clustering_metrics} trace l'évolution des scores au fil des répétitions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{clustering_metrics_runs.png}
+    \caption{Davies-Bouldin et silhouette (train/test) sur 10 répétitions.}
+    \label{fig:clustering_metrics}
+\end{figure}
+
+\subsection{Profilage des clusters}
+Le fichier \texttt{reports/clustering/cluster\_profiles.csv} détaille les moyennes conditionnelles par cluster. Le groupe \texttt{Élevé} concentre 98\% des transactions $>700\ \$$. Les clusters intermédiaires restent fortement mélangés, signifiant que des variables additionnelles (historique client, signaux réseau) seraient nécessaires pour une segmentation pertinente en contexte fraude.
+
+\section{Automatisation et reproductibilité}
+\subsection{Organisation des scripts}
+\begin{itemize}
+    \item \texttt{src/eda.py} : génère statistiques, figures EDA et exports CSV (\texttt{reports/stats/}).
+    \item \texttt{src/regression.py} : prépare les données, entraîne baseline, arbres (standard \& log), calcule les importances, ajuste les k-PPV et produit les métriques (\texttt{reports/regression/}).
+    \item \texttt{src/clustering.py} : pilote l'ensemble des expériences KMeans, enregistre scores et quantiles (\texttt{reports/clustering/}).
+    \item \texttt{src/visualize\_reports.py} : assemble figures de synthèse (graphes EDA, comparaisons modèles, courbes de scores).
+    \item \texttt{src/make\_tables.py} : convertit les principaux CSV d'analyse en tables LaTeX (dossier \texttt{reports/tables/}).
+\end{itemize}
+
+\subsection{Pipeline de reproduction}
+\begin{enumerate}
+    \item Mettre en place l'environnement Python (\texttt{python -m venv .venv} puis \texttt{pip install -r requirements.txt}).
+    \item Exécuter successivement \texttt{src/eda.py}, \texttt{src/regression.py}, \texttt{src/clustering.py}, \texttt{src/visualize\_reports.py}, \texttt{src/make\_tables.py}.
+    \item Compiler le rapport (\texttt{cd reports/latex \&\& pdflatex report\_full.tex}).
+\end{enumerate}
+
+\section{Conclusion générale}
+Ce rapport détaillé confirme les enseignements de la synthèse :
+\begin{itemize}
+    \item les attributs temporels et géographiques gouvernent le montant d'une transaction, mais le signal reste faible vis-à-vis d'un prédicteur naïf (médiane) ;
+    \item les approches robustes (arbre log, k-PPV) améliorent marginalement l'arbre standard sans dépasser le baseline, suggérant l'exploration de modèles d'ensemble ;
+    \item le clustering en quatre bandes reflète principalement l'ordre de grandeur du montant, avec des frontières diffuses qui nécessiteraient d'autres variables pour la détection de fraude.
+\end{itemize}
+L'automatisation fournie permet de mettre à jour facilement les figures, tables et conclusions en cas d'évolution des données ou de la méthodologie.
+
+\appendix
+\section{Références}
+\begin{itemize}
+    \item V. Khorasani, ``Bank Transaction Dataset for Fraud Detection'', Kaggle, 2023. \url{https://www.kaggle.com/datasets/valakhorasani/bank-transaction-dataset-for-fraud-detection}
+    \item pandas development team, ``pandas'', 2024. \url{https://pandas.pydata.org}
+    \item F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python'', JMLR 12, 2825--2830 (2011). \url{https://scikit-learn.org}
+    \item P. Virtanen et al., ``SciPy 1.0'', Nature Methods 17, 261--272 (2020).
+\end{itemize}
+
+\end{document}

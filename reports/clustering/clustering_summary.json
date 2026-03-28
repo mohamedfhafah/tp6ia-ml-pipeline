@@ -1,0 +1,29 @@
+{
+  "n_clusters": 4,
+  "amount_band_intervals": {
+    "Tr\u00e8s faible": [
+      0.259,
+      81.885
+    ],
+    "Faible": [
+      81.885,
+      211.14
+    ],
+    "Moyen": [
+      211.14,
+      414.528
+    ],
+    "\u00c9lev\u00e9": [
+      414.528,
+      1919.11
+    ]
+  },
+  "train_davies_bouldin_mean": 1.5952209700904505,
+  "train_davies_bouldin_std": 0.08127681440736434,
+  "train_silhouette_mean": 0.18717876718353907,
+  "train_silhouette_std": 0.005262605560855623,
+  "davies_bouldin_mean": 1.587602149735576,
+  "davies_bouldin_std": 0.10635157853621992,
+  "silhouette_mean": 0.18724807500939017,
+  "silhouette_std": 0.011312279310824444
+}

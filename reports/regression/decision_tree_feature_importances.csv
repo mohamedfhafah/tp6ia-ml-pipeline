@@ -1,0 +1,56 @@
+,importance
+numeric__TransactionType,0.0
+numeric__CustomerAge,0.11457113076314418
+numeric__TransactionDuration,0.3796816221810742
+numeric__LoginAttempts,0.06174621801338999
+numeric__AccountBalance,0.10455840324013356
+categorical__Location_Albuquerque,0.0
+categorical__Location_Atlanta,0.0
+categorical__Location_Austin,0.0352261102165244
+categorical__Location_Baltimore,0.0
+categorical__Location_Boston,6.453522430862293e-06
+categorical__Location_Charlotte,0.0
+categorical__Location_Chicago,0.0
+categorical__Location_Colorado Springs,0.0
+categorical__Location_Columbus,0.0
+categorical__Location_Dallas,0.0
+categorical__Location_Denver,0.0
+categorical__Location_Detroit,0.0
+categorical__Location_El Paso,0.0
+categorical__Location_Fort Worth,0.0
+categorical__Location_Fresno,0.0
+categorical__Location_Houston,0.0
+categorical__Location_Indianapolis,0.0
+categorical__Location_Jacksonville,0.0
+categorical__Location_Kansas City,0.0
+categorical__Location_Las Vegas,0.0
+categorical__Location_Los Angeles,0.0
+categorical__Location_Louisville,0.09821574374886051
+categorical__Location_Memphis,0.0
+categorical__Location_Mesa,0.0
+categorical__Location_Miami,0.0
+categorical__Location_Milwaukee,0.005039420038977002
+categorical__Location_Nashville,0.0
+categorical__Location_New York,0.0
+categorical__Location_Oklahoma City,0.0
+categorical__Location_Omaha,0.0
+categorical__Location_Philadelphia,0.0
+categorical__Location_Phoenix,0.0
+categorical__Location_Portland,0.03550230458008854
+categorical__Location_Raleigh,0.0
+categorical__Location_Sacramento,0.0
+categorical__Location_San Antonio,0.0
+categorical__Location_San Diego,0.07695664165538867
+categorical__Location_San Francisco,0.0
+categorical__Location_San Jose,0.0
+categorical__Location_Seattle,0.0
+categorical__Location_Tucson,0.0
+categorical__Location_Virginia Beach,0.0
+categorical__Location_Washington,0.027805794916528046
+categorical__Channel_ATM,0.06069015712346013
+categorical__Channel_Branch,0.0
+categorical__Channel_Online,0.0
+categorical__CustomerOccupation_Doctor,0.0
+categorical__CustomerOccupation_Engineer,0.0
+categorical__CustomerOccupation_Retired,0.0
+categorical__CustomerOccupation_Student,0.0

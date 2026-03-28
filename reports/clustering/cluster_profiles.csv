@@ -1,0 +1,37 @@
+cluster,metric,value,cluster_size
+0,median_TransactionType,1.0,544
+0,median_CustomerAge,48.0,544
+0,median_TransactionDuration,109.0,544
+0,median_LoginAttempts,1.0,544
+0,median_AccountBalance,4829.9,544
+0,median_transaction_amount,226.15,544
+0,top_Location,Austin (4.23%),544
+0,top_Channel,Branch (44.30%),544
+0,top_CustomerOccupation,Retired (25.55%),544
+1,median_TransactionType,0.0,639
+1,median_CustomerAge,25.0,639
+1,median_TransactionDuration,113.0,639
+1,median_LoginAttempts,1.0,639
+1,median_AccountBalance,1185.43,639
+1,median_transaction_amount,202.34,639
+1,top_Location,Oklahoma City (3.44%),639
+1,top_Channel,ATM (38.03%),639
+1,top_CustomerOccupation,Student (77.93%),639
+2,median_TransactionType,0.0,1234
+2,median_CustomerAge,55.0,1234
+2,median_TransactionDuration,112.0,1234
+2,median_LoginAttempts,1.0,1234
+2,median_AccountBalance,6595.86,1234
+2,median_transaction_amount,206.485,1234
+2,top_Location,Tucson (3.00%),1234
+2,top_Channel,ATM (39.71%),1234
+2,top_CustomerOccupation,Doctor (35.66%),1234
+3,median_TransactionType,0.0,95
+3,median_CustomerAge,47.0,95
+3,median_TransactionDuration,128.0,95
+3,median_LoginAttempts,4.0,95
+3,median_AccountBalance,4976.18,95
+3,median_transaction_amount,180.65,95
+3,top_Location,Fort Worth (6.32%),95
+3,top_Channel,Online (38.95%),95
+3,top_CustomerOccupation,Doctor (28.42%),95

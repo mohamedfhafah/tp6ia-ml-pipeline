@@ -1,0 +1,86 @@
+\relax 
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\catcode `:\active 
+\catcode `;\active 
+\catcode `!\active 
+\catcode `?\active 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\babel@aux{french}{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Description du jeu de données}{3}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Structure générale}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Qualité des données}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Valeurs manquantes par colonne}}{3}{table.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:missing_values}{{1}{3}{Valeurs manquantes par colonne}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Variables catégorielles}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Résumé des variables catégorielles}}{4}{table.caption.3}\protected@file@percent }
+\newlabel{tab:categorical_summary}{{2}{4}{Résumé des variables catégorielles}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Variables numériques}{4}{subsection.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Statistiques descriptives des variables numériques}}{5}{table.caption.4}\protected@file@percent }
+\newlabel{tab:numeric_stats}{{3}{5}{Statistiques descriptives des variables numériques}{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Moyennes et écarts-types des variables numériques (généré par \texttt  {src/visualize\_reports.py}).}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:numeric_bars}{{1}{5}{Moyennes et écarts-types des variables numériques (généré par \texttt {src/visualize\_reports.py})}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Analyse exploratoire approfondie}{5}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Distributions et asymétries}{5}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Distribution linéaire et logarithmique de \texttt  {TransactionAmount}.}}{5}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:amount_hist_pair}{{2}{5}{Distribution linéaire et logarithmique de \texttt {TransactionAmount}}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Relations bivariées}{5}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Matrice de corrélation des variables numériques.}}{6}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:correlations}{{3}{6}{Matrice de corrélation des variables numériques}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Dispersion par canal et type}{6}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Montants par canal et par type.}}{6}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:channel_boxplots}{{4}{6}{Montants par canal et par type}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Valeurs atypiques}{6}{subsection.3.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Analyse IQR des valeurs atypiques (variables numériques)}}{6}{table.caption.9}\protected@file@percent }
+\newlabel{tab:numeric_outliers}{{4}{6}{Analyse IQR des valeurs atypiques (variables numériques)}{table.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Part des observations hors bande $1.5\times \mathrm  {IQR}$ par variable numérique.}}{7}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:outliers_bar}{{5}{7}{Part des observations hors bande $1.5\times \mathrm {IQR}$ par variable numérique}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Modélisation supervisée : prévision du montant}{8}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Préparation des données}{8}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Baseline de référence}{8}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Arbre de décision profondeur 5}{8}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Comparaison des modèles de régression (validation croisée 5-plis)}}{8}{table.caption.11}\protected@file@percent }
+\newlabel{tab:dt_cv}{{5}{8}{Comparaison des modèles de régression (validation croisée 5-plis)}{table.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Détails des plis CV pour le DecisionTreeRegressor}}{8}{table.caption.12}\protected@file@percent }
+\newlabel{tab:dt_folds}{{6}{8}{Détails des plis CV pour le DecisionTreeRegressor}{table.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces MAE et RMSE sur les cinq plis de validation croisée.}}{9}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:dt_cv_plot}{{6}{9}{MAE et RMSE sur les cinq plis de validation croisée}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Arbre de décision ajusté sur l'ensemble d'apprentissage complet.}}{9}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:dt_tree}{{7}{9}{Arbre de décision ajusté sur l'ensemble d'apprentissage complet}{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Importance des variables}{9}{subsection.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Importances agrégées des attributs (arbre de décision)}}{10}{table.caption.15}\protected@file@percent }
+\newlabel{tab:importances}{{7}{10}{Importances agrégées des attributs (arbre de décision)}{table.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Importances permutationnelles agrégées (arbre de décision)}}{10}{table.caption.16}\protected@file@percent }
+\newlabel{tab:permutation_importances}{{8}{10}{Importances permutationnelles agrégées (arbre de décision)}{table.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Comparaison des modèles}{10}{subsection.4.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Comparaison synthétique des modèles de régression.}}{10}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:regression_comparison}{{8}{10}{Comparaison synthétique des modèles de régression}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Expérience k-plus-proches-voisins}{10}{subsection.4.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Performances du k-PPV selon $k$ (moyenne CV)}}{11}{table.caption.18}\protected@file@percent }
+\newlabel{tab:knn}{{9}{11}{Performances du k-PPV selon $k$ (moyenne CV)}{table.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces MAE/RMSE moyens en fonction de $k$ pour le k-PPV.}}{11}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:knn_curve}{{9}{11}{MAE/RMSE moyens en fonction de $k$ pour le k-PPV}{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Synthèse}{11}{subsection.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Clustering non supervisé}{12}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Choix de $k$}{12}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Discrétisation de TransactionAmount (quantiles)}}{12}{table.caption.20}\protected@file@percent }
+\newlabel{tab:amount_bands}{{10}{12}{Discrétisation de TransactionAmount (quantiles)}{table.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Protocole expérimental}{12}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Scores de clustering par répétition (train/test)}}{12}{table.caption.21}\protected@file@percent }
+\newlabel{tab:clustering_runs}{{11}{12}{Scores de clustering par répétition (train/test)}{table.caption.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Résultats agrégés}{12}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Scores moyens du clustering (10 répétitions, test)}}{12}{table.caption.22}\protected@file@percent }
+\newlabel{tab:clustering_scores}{{12}{12}{Scores moyens du clustering (10 répétitions, test)}{table.caption.22}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Davies-Bouldin et silhouette (train/test) sur 10 répétitions.}}{13}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:clustering_metrics}{{10}{13}{Davies-Bouldin et silhouette (train/test) sur 10 répétitions}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Profilage des clusters}{13}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Automatisation et reproductibilité}{13}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Organisation des scripts}{13}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Pipeline de reproduction}{13}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion générale}{13}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Références}{14}{appendix.A}\protected@file@percent }
+\gdef \@abspage@last{14}

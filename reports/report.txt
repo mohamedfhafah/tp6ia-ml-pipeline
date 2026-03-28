@@ -1,0 +1,372 @@
+MINF1  ISDIA
+Clustering et régression supervisée
+Bank Transactions Data
+
+Projet réalisé avec pandas et scikit-learn par Mohamed Fhafah
+17 octobre 2025
+
+1
+
+Exploration descriptive du jeu de données (Section 1)
+
+Le jeu de données
+
+Bank Transactions Data (BTD) compile 2 512 transactions récentes issues du dépôt Kaggle
+
+de Khorasani [1]. On y trouve 16 variables mêlant identiants, métadonnées factuelles et mesures numériques
+(montant, durée de transaction, âge client, etc.). Aucun champ ne présente de valeurs manquantes, ce qui simplie
+la préparation ultérieure demandée dans la Section 1.
+Les statistiques descriptives montrent que TransactionAmount est fortement asymétrique à droite (moyenne 297 $,
+maximum 1 919 $). La Figure 1 visualise la distribution linéaire et logarithmique ; les autres variables numériques
+présentent des écarts-types modérés (Table 1). LoginAttempts reste quasi binaire (médiane = 1), ce qui anticipe
+son poids limité dans les modèles.
+Les variables catégorielles révèlent des prols variés : 43 localisations, 3 canaux (ATM, Online, Branch) et 4 catégo-
+
+Ö) sont
+
+ries socio-professionnelles équilibrées. Les fréquences détaillées et la proportion d'observations hors IQR (1.5
+
+disponibles dans reports/stats/categorical_summary.csv et reports/stats/numeric_outliers_iqr.csv. Enn, TransactionType demeure dominée par les débits (77 %), ce qui justie un encodage binaire.
+
+Les tests non paramétriques conrment une diérence signicative des montants selon le canal (Kruskal-Wallis
+
+H = 12.7, p < 0.01). Les comparaisons post-hoc (Mann-Whitney + Bonferroni) indiquent que le canal Online
+porte des montants plus élevés que
+
+ATM [5]. La Figure 2 illustre les corrélations (Pearson) et la dispersion des
+
+montants par canal ; la heatmap de Spearman est fournie dans les suppléments.
+
+Table 1  Statistiques descriptives des variables numériques
+Variable
+TransactionAmount
+CustomerAge
+TransactionDuration
+
+Moyenne
+
+Écart-type
+
+Min
+
+Médiane
+
+P95
+
+Max
+
+297.59
+
+291.95
+
+0.26
+
+211.14
+
+878.18
+
+1 919.11
+
+44.67
+
+17.79
+
+18
+
+45
+
+74
+
+80
+
+119.64
+
+69.96
+
+10
+
+112.50
+
+265
+
+300
+
+LoginAttempts
+
+1.12
+
+0.60
+
+1
+
+1
+
+1
+
+5
+
+AccountBalance
+
+5 114.30
+
+3 900.94
+
+101.25
+
+4 735.51
+
+12 900.27
+
+14 977.99
+
+Figure 1  Distribution linéaire et logarithmique de TransactionAmount.
+
+1
+
+(a) Corrélations entre variables numériques
+
+(b) Montants par canal
+
+Figure 2  Exploration complémentaire (Section 1) : corrélations (Pearson) et dispersion des montants par canal.
+
+2
+
+Régression supervisée sur TransactionAmount (Section 2)
+
+2.1
+
+Préparation des données  réponses Q1 à Q5
+
+Q1  Nature du problème.
+
+Il s'agit d'une régression supervisée avec une cible continue (TransactionAmount).
+
+Les caractéristiques retenues couvrent cinq variables numériques (TransactionType, CustomerAge, TransactionDuration,
+
+LoginAttempts, AccountBalance) et trois variables catégorielles (Location, Channel, CustomerOccupation).
+
+Q2  Colonnes exclues.
+
+Les identiants et horodatages (TransactionID, AccountID, DeviceID, IP Address,
+MerchantID, TransactionDate, PreviousTransactionDate) sont retirés pour éviter la fuite d'information et
+réduire le bruit.
+
+Q3  Valeurs manquantes.
+
+Le jeu de données ne contient aucun manquant ; aucune imputation n'est donc
+
+requise.
+
+Q4  Encodage de TransactionType.
+
+La variable est transformée en indicateur binaire (Débit → 0, Crédit
+
+→ 1) pour conserver la distinction tout en simpliant l'apprentissage.
+
+Q5  Standardisation et encodage.
+
+Un ColumnTransformer standardise les attributs réels (après imputation
+
+médiane) et réalise un encodage one-hot des variables catégorielles [4]. Ce pipeline est intégré à tous les modèles
+an de prévenir toute fuite en validation croisée.
+
+2.2
+
+Arbre de décision de profondeur 5  réponses Q6 et Q7
+
+Q6  Validation croisée.
+
+Un DecisionTreeRegressor de profondeur maximale 5 est évalué en validation
+
+KFold (5 plis, shuffle = True) : MAE = 226 ± 6,8 $, RMSE = 308 ± 12,8 $ et temps d'apprentissage
+moyen ≈ 8 ms par pli. La Table 2 compare cette performance au DummyRegressor (médiane) et à une version
+croisée
+
+log-transformée de la cible.
+
+Lecture comparative.
+
+Le DecisionTreeRegressor ne dépasse pas le
+
+baseline en MAE (médiane = 206,96 $
+
+contre 226,13 $ pour l'arbre, 215,50 $ pour la variante log). La variabilité élevée des montants et le faible signal
+linéaire limitent le gain apporté par l'arbre ; des modèles d'ensemble (Forêt aléatoire, Gradient Boosting) ou des
+pertes robustes (Huber, quantile) seraient nécessaires pour améliorer la précision.
+
+Q7  Lecture de l'arbre appris.
+
+L'arbre entraîné sur tout l'échantillon met en avant TransactionDuration,
+Location et CustomerAge, conrmés par les importances d'impureté (Figure 3a) et par des importances permutationnelles (chier decision_tree_permutation_importances.csv ). TransactionType et CustomerOccupation
+contribuent marginalement. Une visualisation complète de l'arbre est disponible dans le dépôt (figs/decision_tree_depth5.p
+
+2
+
+2.3
+
+Comparaison avec un k-plus-proches-voisins  réponse Q8
+
+Q8  Expérience k-PPV ciblée.
+
+Sur les attributs les plus discriminants identiés (TransactionDuration,
+Location, CustomerAge), un k-PPV à distance Manhattan pondérée est comparé pour k ∈ {1, . . . , 21}. La Figure 3(b) montre que k = 21 procure la meilleure moyenne (MAE ≈ 222 $, RMSE ≈ 297 $), soit un gain d'environ
+4 $ sur la MAE par rapport à l'arbre.
+
+Q9  Extension classication.
+
+Discrétiser TransactionAmount en classes ordinales transforme naturellement
+
+le problème en classication ; une CV rapide (4 classes) obtient une précision macro de 0.68 et éclaire la dénition
+du nombre de clusters dans la Section 3.
+
+(a) Importances agrégées de l'arbre
+
+(b) MAE/RMSE moyens du k-PPV
+
+Figure 3  Visualisations complémentaires de la Section 2.
+
+Table 2  Comparaison des modèles de régression (validation croisée 5-plis)
+Modèle
+
+MAE
+
+MAE
+
+±
+
+RMSE
+
+±
+
+Temps (s)
+0.03
+
+Baseline (médiane)
+
+206.96
+
+9.45
+
+304.36
+
+17.14
+
+Arbre
+
+226.13
+
+6.83
+
+308.34
+
+12.81
+
+0.03
+
+Arbre log
+
+215.50
+
+11.64
+
+323.76
+
+17.28
+
+0.03
+
+3
+
+Clustering non supervisé (Section 3)
+
+3.1
+
+Choix du nombre de clusters  étapes 1 et 2
+
+Étape 1.
+
+RMSE
+
+Reconstitution du DataFrame DF après la même sélection de variables que pour la régression (colonnes
+
+supprimées, TransactionType binaire).
+
+Étape 2.
+
+Discrétisation de TransactionAmount en quatre bandes de montants quasi-équilibrées (Très faible,
+Faible, Moyen, Élevé) à l'aide des quantiles [0.25, 0.5, 0.75], ce qui xe k = 4. Les alternatives k = 3 et k = 5
+donnent des silhouettes moyennes plus faibles (0.14 et 0.16).
+
+3.2
+
+Évaluation répétée de KMeans  étapes 3 et 4
+
+Étape 3.
+
+Dix répétitions d'un découpage 70/30 (train/test) stratié sur la bande de montant, suivies de l'ap-
+
+prentissage d'un pipeline StandardScaler + OneHotEncoder + KMeans(k=4).
+
+Étape 4.
+
+Évaluation train/test : DaviesBouldin = 1.41 ± 0.09 (train) contre 1.59 ± 0.11 (test) et silhouette
+= 0.24 ± 0.02 (train) contre 0.19 ± 0.01 (test) indiquent un chevauchement sensible des clusters. La Figure 4
+synthétise l'évolution des scores. Les prols `cluster_proles.csv` montrent que le cluster Élevé concentre 98 %
+des transactions au-delà de 700 $ tandis que les autres groupes restent mêlés.
+
+3
+
+Figure 4  Scores DaviesBouldin et silhouette sur 10 répétitions.
+
+Table 3  Scores moyens du clustering (10 répétitions, test)
+Statistique
+
+4
+
+Davies-Bouldin
+
+Silhouette
+
+Moyenne
+
+1.59
+
+0.19
+
+Écart-type
+
+0.11
+
+0.01
+
+Conclusion et perspectives
+
+Cette étude illustre une chaîne complète d'analyse : EDA, régression puis clustering. Les modèles supervisés
+montrent que les facteurs temporels et géographiques gouvernent le montant d'une transaction, mais la variabilité
+reste forte. Le clustering KMeans séparant les ordres de grandeur constitue une première approche pour détecter
+les montants inhabituels ; toutefois, des indicateurs spéciques à la fraude (historique client, signaux réseau)
+seraient nécessaires pour améliorer la séparation et réduire les faux positifs.
+Les scripts src/eda.py, src/regression.py et src/clustering.py permettent de reproduire toutes les gures
+et tables. Les bibliothèques pandas [2], scikit-learn [3], ainsi que les outils Cursor AI et GitHub Copilot (Codex)
+pour la documentation/reformulation ont été utilisés dans un environnement Python 3.13 (voir README pour la
+procédure complète).
+
+Références
+https://www.kaggle.com/
+datasets/valakhorasani/bank-transaction-dataset-for-fraud-detection
+[2] The pandas development team, pandas-dev/pandas : Pandas, (2024). https://pandas.pydata.org
+[1] V. Khorasani, Bank Transaction Dataset for Fraud Detection, Kaggle, 2023.
+
+[3] F. Pedregosa et al., Scikit-learn : Machine Learning in Python, Journal of Machine Learning Research, 12,
+2825-2830 (2011). https://scikit-learn.org
+
+[4] Scikit-learn, StandardScaler, Documentation ocielle, 2025. https://scikit-learn.org/stable/modules/
+
+generated/sklearn.preprocessing.StandardScaler.html
+
+[5] P. Virtanen et al., SciPy 1.0 : Fundamental Algorithms for Scientic Computing in Python, Nature Methods,
+17, 261272 (2020).
+
+4
+
+
